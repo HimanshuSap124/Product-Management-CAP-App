@@ -1,0 +1,118 @@
+_schema-version: 3.3.0
+ID: warehouse-cap-app
+version: 1.0.0
+description: "A simple CAP project."
+parameters:
+  enable-parallel-deployments: true
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production
+modules:
+  - name: warehouse-cap-app-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      buildpack: nodejs_buildpack
+      readiness-health-check-type: http
+      readiness-health-check-http-endpoint: /health
+    build-parameters:
+      builder: npm
+    provides:
+      - name: srv-api # required by consumers of CAP services (e.g. approuter)
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: warehouse-cap-app-db
+      - name: warehouse-cap-app-auth
+      - name: warehouse-cap-app-destination-service     # To Create Destination with Deployment
+      - name: warehouse-cap-app-cf-logging              # To Enable Application Logging with Kibana Dashboard
+
+  - name: warehouse-cap-app-db-deployer
+    type: hdb
+    path: gen/db
+    parameters:
+      buildpack: nodejs_buildpack
+    requires:
+      - name: warehouse-cap-app-db
+
+  - name: warehouse-cap-app
+    type: approuter.nodejs
+    path: app/router
+    parameters:
+      keep-existing-routes: true
+      disk-quota: 256M
+      memory: 256M
+    requires:
+      - name: srv-api
+        group: destinations
+        properties:
+          name: srv-api # must be used in xs-app.json as well
+          url: ~{srv-url}
+          forwardAuthToken: true
+      - name: warehouse-cap-app-auth
+    provides:
+      - name: app-api
+        properties:
+          app-protocol: ${protocol}
+          app-uri: ${default-uri}
+
+  - name: warehouse-cap-app-destinations # For Destination
+    type: com.sap.application.content
+    requires:
+     - name: warehouse-cap-app-auth
+       parameters:
+         service-key:
+           name: warehouse-cap-app-auth-key     
+     - name: srv-api
+     - name: warehouse-cap-app-destination-service
+       parameters:
+         content-target: true
+    parameters:
+     content:       
+       subaccount:
+         destinations:
+           - Authentication: OAuth2UserTokenExchange
+             Name: warehouse-cap-app-app-srv #The destination to the CAP service. It is required by your UIs running in SAP Launchpad service to access your service.
+             TokenServiceInstanceName: warehouse-cap-app-auth
+             TokenServiceKeyName: warehouse-cap-app-auth-key
+             URL: '~{srv-api/srv-url}'
+             sap.cloud.service: warehouse-cap-app.service           
+           - Authentication: OAuth2UserTokenExchange
+             Name: warehouse-cap-app-auth  #The destination to your XSUAA service instance. The SAP Launchpad service needs it to convert OAuth tokens for use with your CAP service.
+             ServiceInstanceName: warehouse-cap-app-auth
+             ServiceKeyName: warehouse-cap-app-auth-key
+             sap.cloud.service: warehouse-cap-app.service
+         existing_destinations_policy: update 
+    build-parameters:
+     no-source: true
+
+resources:
+  - name: warehouse-cap-app-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+  - name: warehouse-cap-app-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: warehouse-cap-app-${org}-${space}
+        tenant-mode: dedicated
+  - name: warehouse-cap-app-destination-service    # For Destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+      config:
+        HTML5Runtime_enabled: true
+  - name: warehouse-cap-app-cf-logging            # For Application Logging 
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: application-logs
+      service-plan: lite

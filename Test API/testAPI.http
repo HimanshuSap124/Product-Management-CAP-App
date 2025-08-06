@@ -1,0 +1,103 @@
+GET http://localhost:4004/product-api/ProductDetails
+
+HTTP/1.1 200  - OK
+x-powered-by: Express
+x-correlation-id: ca261fcd-dac5-4c9f-aa76-bbc1eb3b6150
+odata-version: 4.0
+content-type: application/json; charset=utf-8
+content-length: 288
+date: Wed, 06 Aug 2025 14:03:50 GMT
+connection: close
+###
+GET http://localhost:4004/product-api/getProduct
+Content-Type: application/json
+{
+    "productID" : 10231
+}
+
+HTTP/1.1 400  - Bad Request
+x-powered-by: Express
+x-correlation-id: 3770cf38-1e26-4503-9fb9-fa363acd1549
+odata-version: 4.0
+content-type: application/json; charset=utf-8
+content-length: 119
+date: Wed, 06 Aug 2025 14:03:47 GMT
+connection: close
+###
+POST http://localhost:4004/product-api/addProduct
+Content-Type: application/json
+{
+    "productName" : "Test Product 4",
+    "quantity" : 453
+}
+
+HTTP/1.1 200  - OK
+x-powered-by: Express
+x-correlation-id: caa21189-cc91-4785-a434-a0905505629b
+odata-version: 4.0
+content-type: application/json; charset=utf-8
+content-length: 115
+date: Wed, 06 Aug 2025 14:02:11 GMT
+connection: close
+###
+POST http://localhost:4004/product-api/updateQuantity
+Content-Type: application/json
+{
+    "productName" : "Test Product 4",
+    "quantity" : 4535
+}
+###
+POST http://localhost:4004/product-api/deleteProduct
+Content-Type: application/json
+{
+    "productName" : "Test Product 4"
+}
+###
+GET http://localhost:4004/product-api/OrderDetails
+
+HTTP/1.1 200  - OK
+x-powered-by: Express
+x-correlation-id: 565ec567-6ec6-4c69-83ff-8fccd05e46ec
+odata-version: 4.0
+content-type: application/json; charset=utf-8
+content-length: 699
+date: Wed, 06 Aug 2025 13:39:43 GMT
+connection: close
+###
+GET http://localhost:4004/product-api/getOrder
+Content-Type: application/json
+{
+    "orderId" : "12323"
+}
+###
+POST http://localhost:4004/product-api/addOrder
+Content-Type: application/json
+{
+    "orderLocation" : "Test Location 3", 
+    "quantity" : 450, 
+    "productName" : "Test Product 4"
+}
+
+HTTP/1.1 200  - OK
+x-powered-by: Express
+x-correlation-id: 1065b98f-7579-459a-ac16-db107c23a6fc
+odata-version: 4.0
+content-type: application/json; charset=utf-8
+content-length: 237
+date: Wed, 06 Aug 2025 14:02:44 GMT
+connection: close
+###
+POST http://localhost:4004/product-api/cancelOrder
+Content-Type: application/json
+{
+    "orderId" : "c1b8bfae-83cc-42ac-96d9-48d7b0baec01"
+}
+
+HTTP/1.1 200  - OK
+x-powered-by: Express
+x-correlation-id: c4c7f091-7111-4831-a066-9ff504992e57
+odata-version: 4.0
+content-type: application/json; charset=utf-8
+content-length: 152
+date: Wed, 06 Aug 2025 14:03:23 GMT
+connection: close
