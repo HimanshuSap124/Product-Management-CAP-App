@@ -2,6 +2,32 @@
 
 This is SAP CAPM Project which is Based on Product Management with Order.
 
+## How to use this Project ?
+
+Clone this Project using below command in your SAP BAS Terminal or VSCode Terminal - 
+```
+git clone https://github.com/HimanshuSap124/Product-Management-CAP-App.git
+```
+
+Move inside the Directory - 
+```
+cd Product-Management-CAP-App
+```
+
+Clean Install the npm dependencies -
+
+```
+npm ci
+```
+
+Run the Application locally - 
+
+```
+cds watch
+```
+
+## Project Structure ?
+
 It contains these folders and files, following our recommended project layout:
 
 File or Folder | Purpose
